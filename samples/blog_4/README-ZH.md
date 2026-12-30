@@ -74,7 +74,10 @@ const char *password = "YOUR_WIFI_PASSWORD";
 const char *mqtt_broker = "broker.emqx.io";
 const char *mqtt_upload_topic = "emqx/esp32/audio";
 const char *mqtt_download_topic = "emqx/esp32/playaudio";
+const char *mqtt_username = "";  // 留空则在启动时生成
 ```
+
+broker.emqx.io 为每个用户名提供独立的主题空间。请将 `mqtt_username` 设置为唯一且难以猜测的用户名（例如一个较长的随机字符串），并在所有需要与 ESP32 互通消息的客户端中使用相同的用户名。如果留空，ESP32 会在启动时生成一个用户名，并打印到串口监视器。
 
 ### Python 服务器配置
 

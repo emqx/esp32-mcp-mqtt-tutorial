@@ -2,6 +2,7 @@ import asyncio
 import anyio
 import logging
 import os
+import secrets
 from typing import List, Optional, Union, cast
 from dataclasses import dataclass
 
@@ -17,6 +18,11 @@ from llama_index.core.settings import Settings
 
 configure_logging(level="DEBUG")
 logger = logging.getLogger(__name__)
+
+# broker.emqx.io gives each username its own topic space. Set MQTT_USERNAME to
+# the username that the ESP32 prints, so that the agent finds its MCP server.
+USERNAME = os.environ.get("MQTT_USERNAME") or f"emqx-{secrets.token_hex(8)}"
+print(f"Username: {USERNAME}")
 
 
 async def on_mcp_server_discovered(client: mcp_mqtt.MqttTransportClient, server_name):
@@ -186,6 +192,7 @@ async def main():
             on_mcp_disconnect=on_mcp_disconnect,
             mqtt_options=mcp_mqtt.MqttOptions(
                 host="broker.emqx.io",
+                username=USERNAME,
             )
         ) as mcp_client:
             await mcp_client.start()

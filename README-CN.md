@@ -11,6 +11,10 @@ ESP32 + MCP over MQTT 构建智能体
 - 第五篇：[ESP32 + MCP over MQTT：基于大模型打造人格化情感智能体](https://www.emqx.com/zh/blog/esp32-and-mcp-over-mqtt-5)｜ [代码](samples/blog_5/)
 - 第六篇：[ESP32 + MCP over MQTT：给智能体增加“眼睛”：图像采集 + 多模态理解](https://www.emqx.com/zh/blog/esp32-and-mcp-over-mqtt-6) ｜ [代码](samples/blog_6/)
 
+## broker.emqx.io 用户名
+
+第二、三、六篇的 MCP Server 样例连接到公共 MQTT 服务器 broker.emqx.io，它为每个用户名提供独立的主题空间。ESP32 和 MCP 客户端必须使用相同的用户名才能互相发现。请在 `main/main.c` 中 Wi-Fi 设置旁边设置一个唯一且难以猜测的用户名；如果留空，ESP32 会在启动时生成一个用户名并打印到日志中。然后在 MCP 客户端中使用相同的用户名。例如，第三篇的智能体从环境变量读取用户名：`MQTT_USERNAME=<username> python agent.py`。
+
 ## **总体系统架构设计**
 ![image-20250722-034615.png](pics/arch.png)
 

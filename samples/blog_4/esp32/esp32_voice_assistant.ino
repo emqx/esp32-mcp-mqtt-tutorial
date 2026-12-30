@@ -14,7 +14,9 @@ const char *password = "YOUR_WIFI_PASSWORD";
 const char *mqtt_broker   = "broker.emqx.io";
 const char *mqtt_upload_topic    = "emqx/esp32/audio";
 const char *mqtt_download_topic  = "emqx/esp32/playaudio";
-const char *mqtt_username = "emqx";
+// broker.emqx.io gives each username its own topic space. Use the same username in
+// every client of this demo. Set one here, or leave it empty to generate one at boot.
+const char *mqtt_username = "";
 const char *mqtt_password = "public";
 const int   mqtt_port     = 1883;
 
@@ -210,6 +212,17 @@ void mqttCallback(char* topic, byte* payload, unsigned int length) {
  * Connect to MQTT broker
  */
 void connectToMQTT() {
+  static char username[64] = "";
+  if (username[0] == '\0') {
+    if (mqtt_username[0] != '\0') {
+      snprintf(username, sizeof(username), "%s", mqtt_username);
+    } else {
+      snprintf(username, sizeof(username), "emqx-%08lx%08lx",
+               (unsigned long)esp_random(), (unsigned long)esp_random());
+    }
+    Serial.printf("Username: %s\n", username);
+  }
+
   mqtt_client.setServer(mqtt_broker, mqtt_port);
   mqtt_client.setCallback(mqttCallback);
 
@@ -217,7 +230,7 @@ void connectToMQTT() {
     Serial.print("Connecting to MQTT...");
     String clientId = "esp32-audio-client-" + WiFi.macAddress();
 
-    if (mqtt_client.connect(clientId.c_str(), mqtt_username, mqtt_password)) {
+    if (mqtt_client.connect(clientId.c_str(), username, mqtt_password)) {
       Serial.println("Connected to MQTT broker");
       mqtt_client.subscribe(mqtt_download_topic);
       Serial.printf("Subscribed to: %s\n", mqtt_download_topic);

@@ -74,7 +74,10 @@ const char *password = "YOUR_WIFI_PASSWORD";
 const char *mqtt_broker = "broker.emqx.io";
 const char *mqtt_upload_topic = "emqx/esp32/audio";
 const char *mqtt_download_topic = "emqx/esp32/playaudio";
+const char *mqtt_username = "";  // empty: generate one at boot
 ```
+
+broker.emqx.io gives each username its own topic space. Set `mqtt_username` to a unique, hard-to-guess username, for example a long random string, and use the same username in all clients that need to exchange messages with the ESP32. If you leave it empty, the ESP32 generates one at boot and prints it to the serial monitor.
 
 ### Python Server Configuration
 
