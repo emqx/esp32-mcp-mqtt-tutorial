@@ -1,8 +1,10 @@
+#include <inttypes.h>
 #include <stdio.h>
 
 #include "freertos/FreeRTOS.h"
 
 #include "esp_log.h"
+#include "esp_random.h"
 #include "esp_system.h"
 #include "nvs_flash.h"
 
@@ -49,10 +51,19 @@ void app_main(void) {
 
   wifi_station_init("wifi_ssid", "wifi_password");
 
+  // broker.emqx.io gives each username its own topic space. Use the same username
+  // in the MCP client. Set one here, or leave it empty to generate one at boot.
+  static char username[64] = "";
+  if (username[0] == '\0') {
+    snprintf(username, sizeof(username), "emqx-%08" PRIx32 "%08" PRIx32,
+             esp_random(), esp_random());
+  }
+  ESP_LOGI("mcp server", "Username: %s", username);
+
   vTaskDelay(pdMS_TO_TICKS(1000));
   mcp_server_t *server = mcp_server_init(
       "ESP32 Demo Server", "A demo server for ESP32 using MCP over MQTT",
-      "mqtt://broker.emqx.io", "esp32-demo-server-client", NULL, NULL, NULL);
+      "mqtt://broker.emqx.io", "esp32-demo-server-client", username, NULL, NULL);
 
   mcp_tool_t tools[] = {
       {.name = "set_volume",

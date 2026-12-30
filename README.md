@@ -11,6 +11,10 @@ This is the sample code repository for the blog series "ESP32 + MCP over MQTT: B
 - Part 5: [ESP32 + MCP over MQTT: Building Personalized Emotional Agents Based on Large Models](https://www.emqx.com/en/blog/esp32-and-mcp-over-mqtt-5) | [Code](samples/blog_5/)
 - Part 6: [ESP32 + MCP over MQTT: Giving Agents "Eyes": Image Capture + Multimodal Understanding](https://www.emqx.com/en/blog/esp32-and-mcp-over-mqtt-6) | [Code](samples/blog_6/)
 
+## Username on broker.emqx.io
+
+The MCP server samples of parts 2, 3 and 6 connect to the public broker broker.emqx.io, which gives each username its own topic space. The ESP32 and the MCP client must use the same username to find each other. Set a unique, hard-to-guess username in `main/main.c` next to the Wi-Fi settings, or leave it empty and the ESP32 generates one at boot and prints it in the log. Then give the same username to the MCP client. For example, the agent of part 3 reads it from an environment variable: `MQTT_USERNAME=<username> python agent.py`.
+
 ## **Overall System Architecture Design**
 ![image-20250722-034615.png](pics/arch.png)
 
